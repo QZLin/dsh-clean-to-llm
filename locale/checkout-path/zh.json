@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "隐藏 checkout 路径行",
+    "description": "删除运行时上下文里的 `Current DeepSeek Harness implementation checkout: \"…\"` 这一行。路径本身仍在磁盘上，只是不再被告知。"
+  }
+}

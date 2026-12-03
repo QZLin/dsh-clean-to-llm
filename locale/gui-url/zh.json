@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "隐藏 GUI 地址行",
+    "description": "删除运行时上下文里的 `Current DeepSeek Harness Web GUI URL: \"…\"` 这一行。仅供 shell 使用的 DSH_WEB_URL 属于另一处注册，不受影响。"
+  }
+}

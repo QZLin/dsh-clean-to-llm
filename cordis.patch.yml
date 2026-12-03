@@ -1,0 +1,75 @@
+# Part 1 — switch off one text each.
+#
+# `@deepseek-ai/dsh-web-app` mounts `harness-dev-context`
+# (`@deepseek-ai/dsh-harness-dev-context`), which contributes two system-prompt
+# sections and two runtime-context entries. Each row below is a separate plugin
+# instance with its own switch in Plugins, so they can be turned off one at a
+# time; none of them edits the shipped package or any other prompt provider.
+#
+# Part 2 — switch off Office entirely (see the end of this file).
+#
+# Rows in both parts apply from the next request on. Turning a row off in
+# Plugins writes `disabled: true` for that row id into the profile patch and
+# leaves the bundle selected.
+- insert:
+    # "You are interacting with the user through the DeepSeek Harness Web GUI
+    # whose URL the runtime context names …" — section `app:web-surface`.
+    - id: harness-text-off-gui-paragraph
+      name: '@local/harness-text-switch/gui-paragraph'
+
+    # "The runtime context names the DeepSeek Harness implementation checkout
+    # …" — section `harness:source`.
+    - id: harness-text-off-checkout-paragraph
+      name: '@local/harness-text-switch/checkout-paragraph'
+
+    # `Current DeepSeek Harness Web GUI URL: "…"` — context `app:web-surface`.
+    - id: harness-text-off-gui-url
+      name: '@local/harness-text-switch/gui-url'
+
+    # `Current DeepSeek Harness implementation checkout: "…"` — context
+    # `harness:source`.
+    - id: harness-text-off-checkout-path
+      name: '@local/harness-text-switch/checkout-path'
+
+    # Denies office_render / office_convert / office_recalculate for every
+    # agent. Our own row, so it has its own switch; the three overrides below are
+    # what actually remove Office, and they are not individually addressable
+    # because they belong to the hidden `@deepseek-ai/dsh-web-app` bundle.
+    - id: harness-office-off-guard
+      name: '@local/harness-text-switch/office-guard'
+
+# Part 2 — Office off at the source.
+#
+# `@deepseek-ai/dsh-web-app` also mounts these three rows. Overriding them here
+# works because this bundle is selected last, so its patch is read after that
+# bundle's, and none of them is re-declared by the profile patch. All three take
+# config, and a patch replaces `config` wholesale, so everything each row needs
+# is restated beside `disabled`.
+
+# The rendering, conversion, and recalculation engine (`ctx.officeKit`),
+# including its LibreOffice backend and its `~/.dsh/office-kit/outputs` bookkeeping.
+- id: office-kit
+  disabled: true
+  config:
+    outputDirectory: !!js dshHomePath('office-kit', 'outputs')
+
+# The four bundled skills: `office`, `office-docx`, `office-xlsx`, `office-pptx`.
+# Removing them also removes the only route that admits the Office tools, whose
+# `when` condition requires one of these skills to load — so the three tool
+# schemas stop reaching the model even though `tool-office` stays mounted in the
+# `standard` and `ptc` presets (this bundle does not edit preset plugin lists).
+- id: skill-office
+  disabled: true
+  config:
+    pythonEnvironment: !!js "ctx.get('profileContext')?.name === 'desktop' && process.env.DSH_PRIMARY_RUNTIME ? 'workspace-dependencies' : 'user'"
+
+# `load_workspace_dependencies`: the tool that hands the model absolute paths
+# into the bundled Python / Node.js / pnpm payload. Its only consumer in this
+# installation is `skill-office`, which is disabled above, so it is turned off
+# too. Restate both config keys: `source` is required by the row's schema, and a
+# patch replaces `config` wholesale.
+- id: workspace-dependencies
+  disabled: true
+  config:
+    source: !!js process.env.DSH_PRIMARY_RUNTIME
+    root: !!js dshHomePath('dsh-runtimes', 'dsh-primary-runtime')

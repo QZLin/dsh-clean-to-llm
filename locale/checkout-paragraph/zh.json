@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "隐藏 checkout 段落",
+    "description": "删除那段系统提示：它说明「运行时上下文会给出 DeepSeek Harness 实现代码目录」，且该目录与工作目录不同。其余三段文字和其它提示段不受影响。"
+  }
+}

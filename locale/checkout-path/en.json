@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hide the checkout path line",
+    "description": "Removes the runtime-context line `Current DeepSeek Harness implementation checkout: \"…\"`. The path itself stays available on disk; only the line that names it disappears."
+  }
+}

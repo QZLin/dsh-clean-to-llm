@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hide the Web GUI paragraph",
+    "description": "Removes the system-prompt paragraph that tells the model it is interacting with you through the DeepSeek Harness Web GUI, that \"this page\" means this GUI, and how Web changes must be rebuilt. The other three texts and every other prompt section are untouched."
+  }
+}

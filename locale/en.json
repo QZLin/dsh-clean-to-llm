@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Harness text and Office switches",
+    "description": "Switches for what the built-in harness-dev-context row adds to every request — the Web GUI paragraph, the implementation-checkout paragraph, the Web GUI URL line, and the checkout path line — plus a full Office off-switch: the officeKit rendering engine, the four bundled Office skills, and the bundled load_workspace_dependencies runtime locator are all disabled by this bundle, and a guard refuses the three Office tools. Turning every text row off in Plugins equals disabling the shipped harness-dev-context row; Office is restored by turning this whole bundle off."
+  }
+}

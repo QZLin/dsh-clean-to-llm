@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "隐藏 Web GUI 段落",
+    "description": "删除那段系统提示：它告诉模型「你正通过 DeepSeek Harness Web GUI 与用户对话」、「this page」指这个 GUI，以及 Web 改动需要怎样重建。其余三段文字和其它提示段不受影响。"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "拒绝 Office 工具",
+    "description": "对全部 agent 拒绝 office_render、office_convert、office_recalculate，包括请求头里仍声明这些工具的续聊会话。与本 bundle 关掉的 office-kit、skill-office 两行配套：那两行去掉渲染引擎和内置 Office 技能，正常情况这三个工具根本不会被放出来。"
+  }
+}

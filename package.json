@@ -1,0 +1,48 @@
+{
+  "name": "@local/harness-text-switch",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Switches for the harness-dev-context texts a prompt carries, plus a full Office off-switch (engine, bundled skills, tools)",
+  "type": "module",
+  "files": [
+    "lib",
+    "locale",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md"
+  ],
+  "exports": {
+    "./gui-paragraph": "./lib/gui-paragraph.js",
+    "./gui-paragraph/locale/*.json": "./locale/gui-paragraph/*.json",
+    "./gui-paragraph/icon": "./icon.svg",
+    "./checkout-paragraph": "./lib/checkout-paragraph.js",
+    "./checkout-paragraph/locale/*.json": "./locale/checkout-paragraph/*.json",
+    "./checkout-paragraph/icon": "./icon.svg",
+    "./gui-url": "./lib/gui-url.js",
+    "./gui-url/locale/*.json": "./locale/gui-url/*.json",
+    "./gui-url/icon": "./icon.svg",
+    "./checkout-path": "./lib/checkout-path.js",
+    "./checkout-path/locale/*.json": "./locale/checkout-path/*.json",
+    "./checkout-path/icon": "./icon.svg",
+    "./office-guard": "./lib/office-guard.js",
+    "./office-guard/locale/*.json": "./locale/office-guard/*.json",
+    "./office-guard/icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "verify": "pnpm run build && pnpm run test"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2"
+  },
+  "license": "MIT"
+}

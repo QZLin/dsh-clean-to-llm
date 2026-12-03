@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Harness 提示文本与 Office 开关",
+    "description": "关掉内置 harness-dev-context 行加到每次请求里的四段文字（Web GUI 段落、checkout 段落、GUI 地址行、checkout 路径行），并附带 Office 总开关：本 bundle 直接禁用 officeKit 渲染引擎、四个内置 Office 技能、以及内置的 load_workspace_dependencies 运行时定位工具，另有一道守卫拒绝三个 Office 工具。在 Plugins 里把四个文本行全部关掉等同于禁用那个内置行；Office 则通过关掉整个 bundle 恢复。"
+  }
+}

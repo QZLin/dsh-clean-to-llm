@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hide the Web GUI URL line",
+    "description": "Removes the runtime-context line `Current DeepSeek Harness Web GUI URL: \"…\"`. The GUI-only shell variable DSH_WEB_URL is a separate registration and is not affected."
+  }
+}

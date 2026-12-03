@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hide the checkout paragraph",
+    "description": "Removes the system-prompt paragraph saying the runtime context names the DeepSeek Harness implementation checkout and that it differs from the working directory. The other three texts and every other prompt section are untouched."
+  }
+}

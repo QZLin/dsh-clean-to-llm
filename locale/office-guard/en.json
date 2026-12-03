@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Refuse the Office tools",
+    "description": "Denies office_render, office_convert, and office_recalculate for every agent, including a resumed session whose request header still declares them. Pairs with the office-kit and skill-office rows this bundle turns off: those remove the engine and the bundled Office skills, so the tools are normally never admitted in the first place."
+  }
+}
