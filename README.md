@@ -90,6 +90,39 @@ override. Text switches apply from the next request. The three Office overrides 
 part of the bundle's own patch, so they need the bundle's composition to be
 picked up — toggle the bundle off and on in Plugins, or restart DSH.
 
+## Compatibility
+
+`package.json` declares `engines.dsh` as `^0.2.0-0 || ^0.2.1-0 || ^0.2.2-0` — one
+branch per release cohort, so npm's rules admit a prerelease of each. The floor is
+deliberately below the release this bundle was built and verified against
+(`0.2.2-rc.5`): the rows load on every 0.2.x host, and what a host does not carry,
+it cannot switch:
+
+| Part | First dsh release that carries it |
+|---|---|
+| the four text switches | `0.2.1-alpha.3`, the first `@deepseek-ai/dsh-web-app` that mounts `harness-dev-context` (registrations `app:web-surface`, `harness:source`) |
+| the Office guard | `0.2.2-rc.2`, the first `@deepseek-ai/dsh-tool-office` that registers `office_render`, `office_convert`, `office_recalculate` |
+| the three Office row overrides | `0.2.2-rc.2`, the first `@deepseek-ai/dsh-web-app` that declares `office-kit`, `skill-office` and `workspace-dependencies` |
+
+A missing piece is silent, not fatal: a patch override of a row the host does not
+declare is skipped with a warning, and a switch removes a registry name the host
+never registered. A newer release is added to the range by the migration below,
+which never raises the floor.
+
+## CI
+
+[`.github/workflows/dsh-migrate.yml`](.github/workflows/dsh-migrate.yml) runs
+[QZLin/dsh-migrate-bot](https://github.com/QZLin/dsh-migrate-bot) `v3` nightly and
+on manual dispatch. For the newest `dsh-v*` release it raises the plugin's own
+version, adds the release to `engines.dsh` when the declared range does not admit
+it, runs build, typecheck, test and a boot check, and proposes the result on the
+branch `dsh-migrate/proposal`; a failed check makes that proposal a draft.
+Nothing in it consults a model or repairs the sources, and no secret is needed.
+The repository setting **Settings → Actions → General → Allow GitHub Actions to
+create and approve pull requests** is what lets it open the pull request.
+`package-lock.json` is ignored because the repository resolves with pnpm while
+the Action installs with npm.
+
 ## Notes and limits
 
 - A session whose already-logged first system message carries the removed texts
