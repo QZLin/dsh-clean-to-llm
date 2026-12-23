@@ -1,6 +1,6 @@
 {
   "name": "@local/harness-text-switch",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "description": "Switches for the harness-dev-context texts a prompt carries, plus a full Office off-switch (engine, bundled skills, tools)",
   "type": "module",
