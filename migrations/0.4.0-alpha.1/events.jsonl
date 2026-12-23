@@ -5,3 +5,4 @@
 {"kind":"event","at":"2026-12-23T17:03:33.973Z","event":{"type":"check.done","result":{"check":"web","outcome":"skipped","fingerprint":"","detail":"the plugin declares no dsh.client surface or preset"}}}
 {"kind":"event","at":"2026-12-23T17:03:33.987Z","event":{"type":"tree.inspected","changed":true,"files":1}}
 {"kind":"event","at":"2026-12-23T17:03:39.002Z","event":{"type":"proposal.published","proposal":{"branch":"dsh-migrate/proposal","headSha":"b28fbdfbd2ace1d6e1ad346e931d31bab71c523c","issue":{"number":3,"url":"https://github.com/QZLin/dsh-clean-to-llm/issues/3"},"pullRequest":{"number":8,"url":"https://github.com/QZLin/dsh-clean-to-llm/pull/8"},"draft":false}}}
+{"kind":"event","at":"2026-12-23T17:03:43.571Z","event":{"type":"pull-request.closed","number":8,"merged":true}}
