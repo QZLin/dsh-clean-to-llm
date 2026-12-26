@@ -1,6 +1,6 @@
 {
   "name": "@local/harness-text-switch",
-  "version": "0.2.6",
+  "version": "0.2.8",
   "private": true,
   "description": "Switches for the harness-dev-context texts a prompt carries, plus a full Office off-switch (engine, bundled skills, tools)",
   "type": "module",
@@ -27,6 +27,12 @@
     "./office-guard": "./lib/office-guard.js",
     "./office-guard/locale/*.json": "./locale/office-guard/*.json",
     "./office-guard/icon": "./icon.svg",
+    "./acl-skill-off": "./lib/acl-skill-off.js",
+    "./acl-skill-off/locale/*.json": "./locale/acl-skill-off/*.json",
+    "./acl-skill-off/icon": "./icon.svg",
+    "./skill-prompt-off": "./lib/skill-prompt-off.js",
+    "./skill-prompt-off/locale/*.json": "./locale/skill-prompt-off/*.json",
+    "./skill-prompt-off/icon": "./icon.svg",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json"

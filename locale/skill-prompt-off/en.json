@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hide skill prompts when no skills are available",
+    "description": "Removes the empty skill-discovery reminder when the current session has no model-invocable skills, while preserving normal catalogs and explicitly loaded skill instructions."
+  }
+}

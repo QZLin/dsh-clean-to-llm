@@ -4,9 +4,15 @@
  *
  * `@deepseek-ai/dsh-harness-dev-context` (the built-in `harness-dev-context`
  * row of `@deepseek-ai/dsh-web-app`) contributes exactly four entries: two
- * system-prompt sections and two runtime-context entries. This module removes
+ * system-prompt sections and two runtime-context entries. This module blanks
  * one of them by name and touches nothing else, so each text can be switched
  * off on its own.
+ *
+ * Keeping a named section with empty text matters on dsh 0.3: omitting a
+ * previously admitted section leaves its old instructions in the Session,
+ * while an explicit empty section records that those instructions no longer
+ * apply. dsh 0.2 drops empty text when it renders the prompt, so the same
+ * presentation remains compatible there.
  *
  * Name filtering is used rather than text matching: the section and context
  * names are stable registry keys, while the wording after the value in the
@@ -52,9 +58,9 @@ export declare const SEGMENTS: {
 /** One of the four switch names. */
 export type SegmentName = keyof typeof SEGMENTS;
 /**
- * Remove every part `rule` names, in place, preserving the order of the rest.
+ * Blank every part `rule` names, in place, preserving the order of all parts.
  * @param presentation - the assembly to edit.
- * @param rule - the section and/or context name to drop.
+ * @param rule - the section and/or context name to blank.
  * @returns the same object, for the waterfall's return value.
  */
 export declare function removeSegment(presentation: PromptPresentation, rule: SegmentRule): PromptPresentation;

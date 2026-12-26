@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Disable the Windows ACL diagnosis skill",
+    "description": "Removes diagnose-windows-sandbox-acl from model and user skill invocation while leaving the sandbox backend available."
+  }
+}

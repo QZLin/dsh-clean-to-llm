@@ -31,12 +31,22 @@
     - id: harness-text-off-checkout-path
       name: '@local/harness-text-switch/checkout-path'
 
-    # Denies office_render / office_convert / office_recalculate for every
+    # Denies the dsh 0.2 office_* and dsh 0.3 document_* Office tools for every
     # agent. Our own row, so it has its own switch; the three overrides below are
     # what actually remove Office, and they are not individually addressable
     # because they belong to the hidden `@deepseek-ai/dsh-web-app` bundle.
     - id: harness-office-off-guard
       name: '@local/harness-text-switch/office-guard'
+
+    # Hides the bundled Windows ACL diagnosis skill from both model and user
+    # invocation. The sandbox backend remains mounted; only this skill is off.
+    - id: harness-sandbox-acl-skill-off
+      name: '@local/harness-text-switch/acl-skill-off'
+
+    # Removes the empty skill-discovery reminder when no model-invocable skill
+    # is available. Normal catalogs and explicitly loaded skill bodies remain.
+    - id: harness-skill-prompt-off
+      name: '@local/harness-text-switch/skill-prompt-off'
 
 # Part 2 — Office off at the source.
 #

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "禁用 Windows ACL 诊断 skill",
+    "description": "从模型和用户的 skill 调用中移除 diagnose-windows-sandbox-acl，但保留 sandbox 后端。"
+  }
+}

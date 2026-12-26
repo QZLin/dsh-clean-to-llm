@@ -1,13 +1,16 @@
 /**
  * Refuse the three model-facing Office tools.
  *
- * `@deepseek-ai/dsh-tool-office` registers `office_render`, `office_convert`,
- * and `office_recalculate` with a `when` condition: they are admitted only
- * after one of the Office skills loads. With the `skill-office` row disabled in
- * this bundle nothing can satisfy that condition, so the schemas never reach a
- * model. This guard covers the remaining routes — a resumed Session whose
- * request header still declares them, or a preset whose Office skills come from
- * somewhere else — by denying the call instead of running it against a
+ * dsh 0.2's `@deepseek-ai/dsh-tool-office` registers `office_render`,
+ * `office_convert`, and `office_recalculate`; dsh 0.3's replacement
+ * `@deepseek-ai/dsh-tool-document` registers the corresponding
+ * `document_render`, `document_convert`, and `document_recalculate` names.
+ * Both generations admit the tools only after an Office skill loads. With the
+ * `skill-office` row disabled in this bundle nothing can satisfy that
+ * condition, so the schemas normally never reach a model. This guard covers
+ * the remaining routes — a resumed Session whose request header still
+ * declares either generation's names, or a preset whose Office skills come
+ * from somewhere else — by denying the call instead of running it against a
  * disabled `officeKit` service.
  *
  * `ctx.tools.guard()` appends to the calling context's guard layer, and the
@@ -19,8 +22,8 @@
 export declare const name = "office-off-guard";
 /** The tools registry whose guard chain this row extends. */
 export declare const inject: string[];
-/** Model-facing Office tool names registered by `@deepseek-ai/dsh-tool-office`. */
-export declare const OFFICE_TOOLS: readonly ["office_convert", "office_recalculate", "office_render"];
+/** Model-facing Office tool names across the dsh 0.2 and 0.3 generations. */
+export declare const OFFICE_TOOLS: readonly ["document_convert", "document_recalculate", "document_render", "office_convert", "office_recalculate", "office_render"];
 /** Denial text the model sees, naming the switch that caused it. */
 export declare const REASON: string;
 /** The slice of one tool execution this guard reads. */

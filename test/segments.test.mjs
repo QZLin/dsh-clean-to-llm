@@ -61,28 +61,32 @@ test('each subpath exports a named Cordis plugin that injects systemPrompt', () 
   assert.equal(new Set(pluginNames).size, 4, 'plugin names must be unique')
 })
 
-test('gui-paragraph drops only the app:web-surface section', async () => {
+test('gui-paragraph blanks only the app:web-surface section', async () => {
   const result = await run(guiParagraph)
-  assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix', 'harness:source'])
+  assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix', 'harness:source', 'app:web-surface'])
+  assert.equal(result.sections[3].text, '')
   assert.deepEqual(names(result.contexts), ['working-directory:current', 'harness:source', 'app:web-surface'])
 })
 
-test('checkout-paragraph drops only the harness:source section', async () => {
+test('checkout-paragraph blanks only the harness:source section', async () => {
   const result = await run(checkoutParagraph)
-  assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix', 'app:web-surface'])
+  assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix', 'harness:source', 'app:web-surface'])
+  assert.equal(result.sections[2].text, '')
   assert.deepEqual(names(result.contexts), ['working-directory:current', 'harness:source', 'app:web-surface'])
 })
 
-test('gui-url drops only the app:web-surface context', async () => {
+test('gui-url blanks only the app:web-surface context', async () => {
   const result = await run(guiUrl)
   assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix', 'harness:source', 'app:web-surface'])
-  assert.deepEqual(names(result.contexts), ['working-directory:current', 'harness:source'])
+  assert.deepEqual(names(result.contexts), ['working-directory:current', 'harness:source', 'app:web-surface'])
+  assert.equal(result.contexts[2].text, '')
 })
 
-test('checkout-path drops only the harness:source context', async () => {
+test('checkout-path blanks only the harness:source context', async () => {
   const result = await run(checkoutPath)
   assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix', 'harness:source', 'app:web-surface'])
-  assert.deepEqual(names(result.contexts), ['working-directory:current', 'app:web-surface'])
+  assert.deepEqual(names(result.contexts), ['working-directory:current', 'harness:source', 'app:web-surface'])
+  assert.equal(result.contexts[1].text, '')
 })
 
 test('all four together leave every other contribution in order', async () => {
@@ -93,8 +97,12 @@ test('all four together leave every other contribution in order', async () => {
     (previous, listener) => previous.then(target => listener(target, {}, async () => target)),
     Promise.resolve(assembly()),
   )
-  assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix'])
-  assert.deepEqual(names(result.contexts), ['working-directory:current'])
+  assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix', 'harness:source', 'app:web-surface'])
+  assert.deepEqual(names(result.contexts), ['working-directory:current', 'harness:source', 'app:web-surface'])
+  assert.equal(result.sections[2].text, '')
+  assert.equal(result.sections[3].text, '')
+  assert.equal(result.contexts[1].text, '')
+  assert.equal(result.contexts[2].text, '')
 })
 
 test('an absent entry is not an error, and untouched text is never rewritten', async () => {

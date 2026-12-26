@@ -23,12 +23,15 @@ test('office-guard exports a named Cordis plugin that injects tools', () => {
   assert.equal(typeof officeGuard.apply, 'function')
 })
 
-test('the three Office tools are refused', () => {
-  for (const name of ['office_render', 'office_convert', 'office_recalculate']) {
+test('Office tools from dsh 0.2 and dsh 0.3 are refused', () => {
+  for (const name of [
+    'office_render', 'office_convert', 'office_recalculate',
+    'document_render', 'document_convert', 'document_recalculate',
+  ]) {
     const reason = officeGuard.officeDenial({ name })
     assert.equal(typeof reason, 'string', name)
     assert.match(reason, /switched off/)
-    assert.match(reason, new RegExp(name === 'office_render' ? 'office_render' : 'office_'))
+    assert.match(reason, new RegExp(name))
   }
 })
 
@@ -48,5 +51,6 @@ test('apply registers exactly one guard, and it denies through the tools service
 
 test('the denial names the switches so the model can tell the user what to flip', () => {
   assert.match(officeGuard.REASON, /office-kit|officeKit/)
+  assert.match(officeGuard.REASON, /document_render/)
   assert.match(officeGuard.REASON, /Plugins/)
 })

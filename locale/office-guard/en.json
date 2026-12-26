@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Refuse the Office tools",
-    "description": "Denies office_render, office_convert, and office_recalculate for every agent, including a resumed session whose request header still declares them. Pairs with the office-kit and skill-office rows this bundle turns off: those remove the engine and the bundled Office skills, so the tools are normally never admitted in the first place."
+    "description": "Denies the dsh 0.2 office_render / office_convert / office_recalculate names and the dsh 0.3 document_render / document_convert / document_recalculate names for every agent, including resumed sessions whose request header still declares them. Pairs with the office-kit and skill-office rows this bundle turns off: those remove the engine and bundled Office skills, so the tools are normally never admitted in the first place."
   }
 }

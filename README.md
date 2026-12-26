@@ -15,8 +15,10 @@ switches.
 
 All four come from `@deepseek-ai/dsh-harness-dev-context`, mounted by the
 shipped `@deepseek-ai/dsh-web-app` bundle. Each row registers one
-`system-prompt/assemble` listener that awaits `next()` and removes exactly one
-named entry — by registry name, never by matching wording:
+`system-prompt/assemble` listener that awaits `next()` and blanks exactly one
+named entry — by registry name, never by matching wording. Keeping the named
+entry with empty text lets dsh 0.3 record that an already admitted section no
+longer applies.
 
 ```ts
 ctx.on('system-prompt/assemble', async (assembly, _context, next) => {
@@ -25,7 +27,19 @@ ctx.on('system-prompt/assemble', async (assembly, _context, next) => {
 })
 ```
 
-## Part 2 — Office off
+## Part 2 — Skill switches
+
+| Switch (Plugins row) | Effect | Togglable in Plugins |
+|---|---|---|
+| Disable the Windows ACL diagnosis skill | Shadows `diagnose-windows-sandbox-acl` with a non-invocable skill entry, so neither the model nor a user command can load it | Yes |
+| Hide skill prompts when no skills are available | Removes dsh's empty `skill-catalog` reminder when no model-invocable skill is available; normal catalogs and explicitly loaded `<skill_content>` bodies remain | Yes |
+
+The ACL switch hides one skill while leaving the Windows sandbox backend mounted.
+The catalog switch removes the model-facing skill discovery reminder when the
+profile has no enabled skills. It does not remove skill resources or explicit
+skill content.
+
+## Part 3 — Office off
 
 Three pieces, because Office is three different things:
 
@@ -34,7 +48,7 @@ Three pieces, because Office is three different things:
 | `officeKit` engine — rendering, conversion, recalculation, the LibreOffice backend, the `~/.dsh/office-kit/outputs` bookkeeping | row `office-kit` overridden with `disabled: true` in `cordis.patch.yml` | No |
 | The four bundled skills — `office`, `office-docx`, `office-xlsx`, `office-pptx` | row `skill-office` overridden with `disabled: true` | No |
 | `load_workspace_dependencies` — the bundled Python / Node.js / pnpm payload locator | row `workspace-dependencies` overridden with `disabled: true` | No |
-| `office_render`, `office_convert`, `office_recalculate` | row `harness-office-off-guard` registers `ctx.tools.guard(...)`, denying them for every agent | Yes — its own switch |
+| dsh 0.2 `office_render`, `office_convert`, `office_recalculate`; dsh 0.3 `document_render`, `document_convert`, `document_recalculate` | row `harness-office-off-guard` registers `ctx.tools.guard(...)`, denying them for every agent | Yes — its own switch |
 
 Why the mix: a Host plugin cannot unload another row, and `ctx.tools.restrict()`
 refuses a context-global caller (`tools.restrict() requires a scoped context`),
@@ -52,13 +66,14 @@ Python environment). With both switched off, the bundled payload is simply not
 offered; a script that still wants Python uses the project's or user's own
 interpreter, exactly as the `user` environment directs.
 
-**The three Office tools never reach the model** even though `tool-office` stays
-mounted in the `standard` and `ptc` presets: `dsh-tool-office` admits its tools
-with `when: agent loaded an Office skill` (`activationSkills` defaults to the
-four skills above). With `skill-office` disabled nothing can satisfy that
-condition, so the schemas cost nothing and are never advertised. The guard is
-the backstop for the routes that bypass it — a resumed Session whose request
-header still declares the tools, or a preset that gets Office skills elsewhere.
+**The Office tools never reach the model** even though `tool-office` (dsh 0.2) or
+`tool-document` (dsh 0.3) stays mounted in the `standard` and `ptc` presets:
+the document plugin adds its tools after an Office skill loads and restores
+tools declared by a resumed Session request header (`activationSkills` defaults
+to the four skills above). With `skill-office` disabled nothing can satisfy the
+normal activation path, so the schemas are not advertised. The guard is the
+backstop for the routes that bypass it — a resumed Session whose request header
+still declares the tools, or a preset that gets Office skills elsewhere.
 
 Restoring Office: turn this whole bundle off in **Plugins** (that removes the
 guard and all three overrides). Per-piece restoring means editing
@@ -69,8 +84,9 @@ that has no Plugins page.
 
 - The right Sidebar's document tab still renders Office files as a **viewer**
   (`ui-sidebar-documentpreview`); that reads bytes, it is not an Office capability.
-- `tool-office` stays mounted and inert. It is not on our bundle's row list, so it
-  has no switch; if you ever put Office skills back, its tools come back with them.
+- `tool-office` on dsh 0.2 and `tool-document` on dsh 0.3 stay mounted and inert.
+  They are not on our bundle's row list, so they have no switch; if you ever put
+  Office skills back, their tools come back with them.
 - Anything else that calls `load_workspace_dependencies` by name — for example a
   third-party skill that copied the Office guidance — gets a "tool not found"
   error once the row is off. Nothing in this installation does besides
@@ -92,21 +108,23 @@ picked up — toggle the bundle off and on in Plugins, or restart DSH.
 
 ## Compatibility
 
-`package.json` declares `engines.dsh` as `^0.2.0-0 || ^0.2.1-0 || ^0.2.2-0` — one
-branch per release cohort, so npm's rules admit a prerelease of each. The floor is
-deliberately below the release this bundle was built and verified against
-(`0.2.2-rc.5`): the rows load on every 0.2.x host, and what a host does not carry,
-it cannot switch:
+`package.json` declares `engines.dsh` for the 0.2.x and 0.3.x release lines. The
+floor is deliberately below the release this bundle was built and verified
+against (`0.2.2-rc.5`): the rows load on every supported host, and what a host
+does not carry, it cannot switch:
 
 | Part | First dsh release that carries it |
 |---|---|
 | the four text switches | `0.2.1-alpha.3`, the first `@deepseek-ai/dsh-web-app` that mounts `harness-dev-context` (registrations `app:web-surface`, `harness:source`) |
-| the Office guard | `0.2.2-rc.2`, the first `@deepseek-ai/dsh-tool-office` that registers `office_render`, `office_convert`, `office_recalculate` |
+| the Office guard's old tool names | `0.2.2-rc.2`, the first `@deepseek-ai/dsh-tool-office` that registers `office_render`, `office_convert`, `office_recalculate` |
+| the Office guard's dsh 0.3 tool names | `0.3.0-alpha.1`, the first `@deepseek-ai/dsh-tool-document` that registers `document_render`, `document_convert`, `document_recalculate` |
 | the three Office row overrides | `0.2.2-rc.2`, the first `@deepseek-ai/dsh-web-app` that declares `office-kit`, `skill-office` and `workspace-dependencies` |
 
 A missing piece is silent, not fatal: a patch override of a row the host does not
-declare is skipped with a warning, and a switch removes a registry name the host
-never registered. A newer release is added to the range by the migration below,
+declare is skipped with a warning, and a switch blanks a registry name the host
+never registered. On dsh 0.3, the text switch keeps the named section with empty
+text so an already admitted Session records that the earlier instructions no
+longer apply. A newer release is added to the range by the migration below,
 which never raises the floor.
 
 ## CI
