@@ -30,6 +30,15 @@ export interface PromptPresentation {
     sections: NamedPromptPart[];
     contexts: NamedPromptPart[];
 }
+/** A pre-step message carrying dsh's structured runtime-context snapshot. */
+export interface RuntimeContextMessage {
+    readonly source?: unknown;
+    readonly content: readonly {
+        readonly type: string;
+        readonly text?: string;
+    }[];
+    readonly [key: string]: unknown;
+}
 /** What one switch removes: a section name, a context name, or both. */
 export interface SegmentRule {
     readonly section?: string;
@@ -64,10 +73,31 @@ export type SegmentName = keyof typeof SEGMENTS;
  * @returns the same object, for the waterfall's return value.
  */
 export declare function removeSegment(presentation: PromptPresentation, rule: SegmentRule): PromptPresentation;
+/**
+ * Remove one named runtime-context contribution from its `<system-reminder>`
+ * message while retaining the other contributions and the snapshot framing.
+ * The structured `source.sections` names are the authority; message wording is
+ * used only to preserve dsh's existing intro line.
+ */
+export declare function removeRuntimeContextSegment<T extends RuntimeContextMessage>(message: T, name: string): T;
 /** The slice of the Cordis context this plugin uses. */
 export interface PromptEventContext {
     /** Register a waterfall listener; Cordis disposes it with the plugin fiber. */
     on(event: 'system-prompt/assemble', listener: (assembly: PromptPresentation, context: unknown, next: () => Promise<PromptPresentation>) => Promise<PromptPresentation>): () => void;
+}
+/** The agent pre-step event used to filter runtime-context system reminders. */
+export interface AgentPromptEventContext {
+    on(event: 'agent/pre-step', listener: (payload: {
+        readonly messages: RuntimeContextMessage[];
+    }, next: () => Promise<{
+        readonly kind: string;
+        readonly messages?: RuntimeContextMessage[];
+        readonly [key: string]: unknown;
+    }>) => Promise<{
+        readonly kind: string;
+        readonly messages?: RuntimeContextMessage[];
+        readonly [key: string]: unknown;
+    }>): () => void;
 }
 /**
  * Build the Cordis `apply` of one switch.
@@ -81,3 +111,5 @@ export interface PromptEventContext {
  * @returns an `apply` function taking the plugin context.
  */
 export declare function segmentApply(segment: SegmentName): (ctx: PromptEventContext) => void;
+/** Register the runtime-context half of a line switch when it owns a context. */
+export declare function segmentAgentApply(segment: SegmentName): (ctx: AgentPromptEventContext) => void;

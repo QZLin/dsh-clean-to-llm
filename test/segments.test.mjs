@@ -5,6 +5,7 @@ import * as checkoutParagraph from '@local/harness-text-switch/checkout-paragrap
 import * as checkoutPath from '@local/harness-text-switch/checkout-path'
 import * as guiParagraph from '@local/harness-text-switch/gui-paragraph'
 import * as guiUrl from '@local/harness-text-switch/gui-url'
+import { removeRuntimeContextSegment } from '../lib/filter.js'
 
 const MODULES = { guiParagraph, checkoutParagraph, guiUrl, checkoutPath }
 
@@ -29,8 +30,8 @@ function fakeContext() {
   return {
     listeners,
     on(event, listener) {
-      assert.equal(event, 'system-prompt/assemble')
-      listeners.push(listener)
+      assert.ok(event === 'system-prompt/assemble' || event === 'agent/pre-step')
+      listeners.push({ event, listener })
       return () => {}
     },
   }
@@ -40,10 +41,10 @@ function fakeContext() {
 function run(module) {
   const ctx = fakeContext()
   module.apply(ctx)
-  assert.equal(ctx.listeners.length, 1, `${module.name} must register exactly one listener`)
+  const listeners = ctx.listeners.filter(entry => entry.event === 'system-prompt/assemble')
   const value = assembly()
-  return ctx.listeners.reduce(
-    (previous, listener) => previous.then(target => listener(target, {}, async () => target)),
+  return listeners.reduce(
+    (previous, entry) => previous.then(target => entry.listener(target, {}, async () => target)),
     Promise.resolve(value),
   )
 }
@@ -53,7 +54,7 @@ const names = parts => parts.map(part => part.name)
 test('each subpath exports a named Cordis plugin that injects systemPrompt', () => {
   for (const [key, module] of Object.entries(MODULES)) {
     assert.equal(typeof module.name, 'string', key)
-    assert.deepEqual([...module.inject], ['systemPrompt'], key)
+    assert.deepEqual([...module.inject], key === 'guiUrl' || key === 'checkoutPath' ? ['systemPrompt', 'agents'] : ['systemPrompt'], key)
     assert.equal(typeof module.apply, 'function', key)
     assert.match(module.name, /^harness-text-off-/)
   }
@@ -92,9 +93,10 @@ test('checkout-path blanks only the harness:source context', async () => {
 test('all four together leave every other contribution in order', async () => {
   const ctx = fakeContext()
   for (const module of Object.values(MODULES)) module.apply(ctx)
-  assert.equal(ctx.listeners.length, 4)
-  const result = await ctx.listeners.reduce(
-    (previous, listener) => previous.then(target => listener(target, {}, async () => target)),
+  const promptListeners = ctx.listeners.filter(entry => entry.event === 'system-prompt/assemble')
+  assert.equal(promptListeners.length, 4)
+  const result = await promptListeners.reduce(
+    (previous, entry) => previous.then(target => entry.listener(target, {}, async () => target)),
     Promise.resolve(assembly()),
   )
   assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix', 'harness:source', 'app:web-surface'])
@@ -109,12 +111,33 @@ test('an absent entry is not an error, and untouched text is never rewritten', a
   const ctx = fakeContext()
   guiParagraph.apply(ctx)
   const empty = { sections: [], contexts: [] }
-  const result = await ctx.listeners[0](empty, {}, async () => empty)
+  const result = await ctx.listeners[0].listener(empty, {}, async () => empty)
   assert.deepEqual(result, { sections: [], contexts: [] })
 
   const kept = assembly()
   kept.sections[3].text = 'verbatim wording the plugin must not edit'
-  const same = await ctx.listeners[0](kept, {}, async () => kept)
+  const same = await ctx.listeners[0].listener(kept, {}, async () => kept)
   assert.equal(same.contexts[2].text, 'Current Web GUI URL: "…".')
   assert.equal(same.sections[0].text, 'You are an AI agent powered by DeepSeek Harness.')
+})
+
+test('URL and checkout-path switches filter their structured runtime-context reminders', () => {
+  const message = {
+    content: [{ type: 'text', text: '<system-reminder>\nThe following information describes your current session:\n\nCurrent checkout: "/repo".\n\nCurrent Web GUI URL: "http://gui".\n\nOther fact.\n</system-reminder>' }],
+    source: {
+      kind: 'runtime-context', form: 'snapshot', sections: [
+        { name: 'harness:source', text: 'Current checkout: "/repo".' },
+        { name: 'app:web-surface', text: 'Current Web GUI URL: "http://gui".' },
+        { name: 'other', text: 'Other fact.' },
+      ],
+    },
+  }
+  const withoutGui = removeRuntimeContextSegment(message, 'app:web-surface')
+  assert.equal(withoutGui.source.sections.map(section => section.name).join(','), 'harness:source,other')
+  assert.match(withoutGui.content[0].text, /Current checkout/)
+  assert.doesNotMatch(withoutGui.content[0].text, /Web GUI URL/)
+  const withoutCheckout = removeRuntimeContextSegment(message, 'harness:source')
+  assert.equal(withoutCheckout.source.sections.map(section => section.name).join(','), 'app:web-surface,other')
+  assert.doesNotMatch(withoutCheckout.content[0].text, /Current checkout/)
+  assert.match(withoutCheckout.content[0].text, /Web GUI URL/)
 })

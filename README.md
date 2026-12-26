@@ -16,9 +16,11 @@ switches.
 All four come from `@deepseek-ai/dsh-harness-dev-context`, mounted by the
 shipped `@deepseek-ai/dsh-web-app` bundle. Each row registers one
 `system-prompt/assemble` listener that awaits `next()` and blanks exactly one
-named entry — by registry name, never by matching wording. Keeping the named
-entry with empty text lets dsh 0.3 record that an already admitted section no
-longer applies.
+named entry — by registry name, never by matching wording. The URL and checkout
+path rows also filter the matching named section from dsh's structured
+`runtime-context` `<system-reminder>` message, preserving other runtime facts.
+Keeping the named entry with empty text lets dsh 0.3 record that an already
+admitted section no longer applies.
 
 ```ts
 ctx.on('system-prompt/assemble', async (assembly, _context, next) => {

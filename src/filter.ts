@@ -33,6 +33,13 @@ export interface PromptPresentation {
   contexts: NamedPromptPart[]
 }
 
+/** A pre-step message carrying dsh's structured runtime-context snapshot. */
+export interface RuntimeContextMessage {
+  readonly source?: unknown
+  readonly content: readonly { readonly type: string; readonly text?: string }[]
+  readonly [key: string]: unknown
+}
+
 /** What one switch removes: a section name, a context name, or both. */
 export interface SegmentRule {
   readonly section?: string
@@ -77,6 +84,36 @@ export function removeSegment(presentation: PromptPresentation, rule: SegmentRul
   return presentation
 }
 
+/**
+ * Remove one named runtime-context contribution from its `<system-reminder>`
+ * message while retaining the other contributions and the snapshot framing.
+ * The structured `source.sections` names are the authority; message wording is
+ * used only to preserve dsh's existing intro line.
+ */
+export function removeRuntimeContextSegment<T extends RuntimeContextMessage>(message: T, name: string): T {
+  const source = message.source as {
+    readonly kind?: unknown
+    readonly form?: unknown
+    readonly sections?: readonly { readonly name: string; readonly text: string }[]
+  } | null | undefined
+  if (source?.kind !== 'runtime-context' || source.form !== 'snapshot' || !Array.isArray(source.sections)) return message
+  const sections = source.sections.filter(section => section.name !== name)
+  if (sections.length === source.sections.length) return message
+
+  const textBlockIndex = message.content.findIndex(block => block.type === 'text' && typeof block.text === 'string')
+  if (textBlockIndex < 0) return { ...message, source: { ...source, sections } } as T
+  const original = message.content[textBlockIndex]?.text ?? ''
+  const open = '<system-reminder>\n'
+  const close = '\n</system-reminder>'
+  const bodyStart = original.startsWith(open) ? original.indexOf('\n\n', open.length) : -1
+  const intro = bodyStart >= 0 ? original.slice(0, bodyStart + 2) : `${open}The following information describes your current session:\n\n`
+  const text = sections.length === 0
+    ? '<system-reminder>\nCurrent runtime context: none. Earlier runtime-context snapshots no longer apply.\n</system-reminder>'
+    : `${intro}${sections.map(section => section.text).join('\n\n')}${close}`
+  const content = message.content.map((block, index) => index === textBlockIndex ? { ...block, text } : block)
+  return { ...message, content, source: { ...source, sections } } as T
+}
+
 /** The slice of the Cordis context this plugin uses. */
 export interface PromptEventContext {
   /** Register a waterfall listener; Cordis disposes it with the plugin fiber. */
@@ -87,6 +124,17 @@ export interface PromptEventContext {
       context: unknown,
       next: () => Promise<PromptPresentation>,
     ) => Promise<PromptPresentation>,
+  ): () => void
+}
+
+/** The agent pre-step event used to filter runtime-context system reminders. */
+export interface AgentPromptEventContext {
+  on(
+    event: 'agent/pre-step',
+    listener: (
+      payload: { readonly messages: RuntimeContextMessage[] },
+      next: () => Promise<{ readonly kind: string; readonly messages?: RuntimeContextMessage[]; readonly [key: string]: unknown }>,
+    ) => Promise<{ readonly kind: string; readonly messages?: RuntimeContextMessage[]; readonly [key: string]: unknown }>,
   ): () => void
 }
 
@@ -107,6 +155,23 @@ export function segmentApply(segment: SegmentName): (ctx: PromptEventContext) =>
     ctx.on('system-prompt/assemble', async (assembly, _context, next) => {
       const resolved = await next()
       return removeSegment(resolved, rule)
+    })
+  }
+}
+
+/** Register the runtime-context half of a line switch when it owns a context. */
+export function segmentAgentApply(segment: SegmentName): (ctx: AgentPromptEventContext) => void {
+  const rule = SEGMENTS[segment]
+  const name = 'context' in rule ? rule.context : undefined
+  return function apply(ctx: AgentPromptEventContext): void {
+    if (name === undefined) return
+    ctx.on('agent/pre-step', async (_payload, next) => {
+      const decision = await next()
+      if (decision.kind === 'reject' || decision.messages === undefined) return decision
+      return {
+        ...decision,
+        messages: decision.messages.map(message => removeRuntimeContextSegment(message, name)),
+      }
     })
   }
 }
