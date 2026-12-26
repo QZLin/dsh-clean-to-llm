@@ -5,9 +5,11 @@ import * as checkoutParagraph from '@local/harness-text-switch/checkout-paragrap
 import * as checkoutPath from '@local/harness-text-switch/checkout-path'
 import * as guiParagraph from '@local/harness-text-switch/gui-paragraph'
 import * as guiUrl from '@local/harness-text-switch/gui-url'
+import * as sandboxPolicy from '@local/harness-text-switch/sandbox-policy'
+import * as approvalPolicy from '@local/harness-text-switch/approval-policy'
 import { removeRuntimeContextSegment } from '../lib/filter.js'
 
-const MODULES = { guiParagraph, checkoutParagraph, guiUrl, checkoutPath }
+const MODULES = { guiParagraph, checkoutParagraph, guiUrl, checkoutPath, sandboxPolicy, approvalPolicy }
 
 /** An assembly shaped like the real one: extra contributors on both sides. */
 const assembly = () => ({
@@ -54,12 +56,13 @@ const names = parts => parts.map(part => part.name)
 test('each subpath exports a named Cordis plugin that injects systemPrompt', () => {
   for (const [key, module] of Object.entries(MODULES)) {
     assert.equal(typeof module.name, 'string', key)
-    assert.deepEqual([...module.inject], key === 'guiUrl' || key === 'checkoutPath' ? ['systemPrompt', 'agents'] : ['systemPrompt'], key)
+    const wantsAgent = key === 'guiUrl' || key === 'checkoutPath' || key === 'sandboxPolicy' || key === 'approvalPolicy'
+    assert.deepEqual([...module.inject], wantsAgent ? ['systemPrompt', 'agents'] : ['systemPrompt'], key)
     assert.equal(typeof module.apply, 'function', key)
     assert.match(module.name, /^harness-text-off-/)
   }
   const pluginNames = Object.values(MODULES).map(module => module.name)
-  assert.equal(new Set(pluginNames).size, 4, 'plugin names must be unique')
+  assert.equal(new Set(pluginNames).size, 6, 'plugin names must be unique')
 })
 
 test('gui-paragraph blanks only the app:web-surface section', async () => {
@@ -94,7 +97,7 @@ test('all four together leave every other contribution in order', async () => {
   const ctx = fakeContext()
   for (const module of Object.values(MODULES)) module.apply(ctx)
   const promptListeners = ctx.listeners.filter(entry => entry.event === 'system-prompt/assemble')
-  assert.equal(promptListeners.length, 4)
+  assert.equal(promptListeners.length, 6)
   const result = await promptListeners.reduce(
     (previous, entry) => previous.then(target => entry.listener(target, {}, async () => target)),
     Promise.resolve(assembly()),

@@ -57,6 +57,8 @@ export const SEGMENTS = {
   'checkout-paragraph': { section: 'harness:source' },
   'gui-url': { context: 'app:web-surface' },
   'checkout-path': { context: 'harness:source' },
+  'sandbox-policy': { context: 'sandbox:policy' },
+  'approval-policy': { context: 'approval:policy' },
 } as const satisfies Record<string, SegmentRule>
 
 /** One of the four switch names. */
@@ -135,6 +137,7 @@ export interface AgentPromptEventContext {
       payload: { readonly messages: RuntimeContextMessage[] },
       next: () => Promise<{ readonly kind: string; readonly messages?: RuntimeContextMessage[]; readonly [key: string]: unknown }>,
     ) => Promise<{ readonly kind: string; readonly messages?: RuntimeContextMessage[]; readonly [key: string]: unknown }>,
+    options?: { readonly prepend?: boolean },
   ): () => void
 }
 
@@ -172,6 +175,6 @@ export function segmentAgentApply(segment: SegmentName): (ctx: AgentPromptEventC
         ...decision,
         messages: decision.messages.map(message => removeRuntimeContextSegment(message, name)),
       }
-    })
+    }, { prepend: true })
   }
 }

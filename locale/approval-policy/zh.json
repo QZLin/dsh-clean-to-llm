@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "隐藏 approval policy 提示",
+    "description": "从提示词和 runtime-context system-reminder 中移除 approval:policy。"
+  }
+}

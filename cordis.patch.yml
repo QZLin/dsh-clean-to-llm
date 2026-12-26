@@ -48,6 +48,14 @@
     - id: harness-skill-prompt-off
       name: '@local/harness-text-switch/skill-prompt-off'
 
+    # Removes the sandbox:policy runtime-context reminder.
+    - id: harness-text-off-sandbox-policy
+      name: '@local/harness-text-switch/sandbox-policy'
+
+    # Removes the approval:policy runtime-context reminder.
+    - id: harness-text-off-approval-policy
+      name: '@local/harness-text-switch/approval-policy'
+
 # Part 2 — Office off at the source.
 #
 # `@deepseek-ai/dsh-web-app` also mounts these three rows. Overriding them here

@@ -63,6 +63,12 @@ export declare const SEGMENTS: {
     readonly 'checkout-path': {
         readonly context: "harness:source";
     };
+    readonly 'sandbox-policy': {
+        readonly context: "sandbox:policy";
+    };
+    readonly 'approval-policy': {
+        readonly context: "approval:policy";
+    };
 };
 /** One of the four switch names. */
 export type SegmentName = keyof typeof SEGMENTS;
@@ -97,7 +103,9 @@ export interface AgentPromptEventContext {
         readonly kind: string;
         readonly messages?: RuntimeContextMessage[];
         readonly [key: string]: unknown;
-    }>): () => void;
+    }>, options?: {
+        readonly prepend?: boolean;
+    }): () => void;
 }
 /**
  * Build the Cordis `apply` of one switch.

@@ -36,7 +36,9 @@ export interface SkillPromptContext {
     on(event: 'agent/pre-step', listener: (payload: {
         readonly agent: SkillAgent;
         readonly signal: CancellationSignal;
-    }, next: () => Promise<SkillPromptDecision>) => Promise<SkillPromptDecision>): () => void;
+    }, next: () => Promise<SkillPromptDecision>) => Promise<SkillPromptDecision>, options?: {
+        readonly prepend?: boolean;
+    }): () => void;
 }
 /** Remove empty skill catalog reminders, preserving normal catalogs and other messages. */
 export declare function removeSkillCatalogMessages<T extends PromptMessage>(messages: readonly T[]): T[];

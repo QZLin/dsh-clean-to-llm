@@ -12,13 +12,17 @@ switches.
 | Hide the checkout paragraph | "The runtime context names the DeepSeek Harness implementation checkout …" | section `harness:source` |
 | Hide the Web GUI URL line | `Current DeepSeek Harness Web GUI URL: "…"` | context `app:web-surface` |
 | Hide the checkout path line | `Current DeepSeek Harness implementation checkout: "…"` | context `harness:source` |
+| Hide sandbox policy reminders | `sandbox:policy` runtime-context section | context `sandbox:policy` |
+| Hide approval policy reminders | `approval:policy` runtime-context section | context `approval:policy` |
 
-All four come from `@deepseek-ai/dsh-harness-dev-context`, mounted by the
-shipped `@deepseek-ai/dsh-web-app` bundle. Each row registers one
+All four text entries come from `@deepseek-ai/dsh-harness-dev-context`, mounted
+by the shipped `@deepseek-ai/dsh-web-app` bundle. Each row registers one
 `system-prompt/assemble` listener that awaits `next()` and blanks exactly one
-named entry — by registry name, never by matching wording. The URL and checkout
-path rows also filter the matching named section from dsh's structured
-`runtime-context` `<system-reminder>` message, preserving other runtime facts.
+named entry — by registry name, never by matching wording. The URL, checkout
+path, sandbox policy, and approval policy rows also filter the matching named
+section from dsh's structured `runtime-context` `<system-reminder>` message,
+preserving other runtime facts. These filters run after other pre-step producers,
+so newly injected reminders are covered.
 Keeping the named entry with empty text lets dsh 0.3 record that an already
 admitted section no longer applies.
 

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hide sandbox policy reminders",
+    "description": "Removes sandbox:policy from the prompt and runtime-context system-reminder."
+  }
+}

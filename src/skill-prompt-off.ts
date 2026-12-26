@@ -49,6 +49,7 @@ export interface SkillPromptContext {
       payload: { readonly agent: SkillAgent; readonly signal: CancellationSignal },
       next: () => Promise<SkillPromptDecision>,
     ) => Promise<SkillPromptDecision>,
+    options?: { readonly prepend?: boolean },
   ): () => void
 }
 
@@ -90,5 +91,5 @@ export function apply(ctx: SkillPromptContext): void {
     if (decision.kind === 'reject' || decision.messages === undefined || signal.aborted) return decision
     updateSkillToolRestriction(agent, catalogState(decision.messages))
     return { ...decision, messages: removeSkillCatalogMessages(decision.messages) }
-  })
+  }, { prepend: true })
 }

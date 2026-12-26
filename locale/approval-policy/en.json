@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hide approval policy reminders",
+    "description": "Removes approval:policy from the prompt and runtime-context system-reminder."
+  }
+}
