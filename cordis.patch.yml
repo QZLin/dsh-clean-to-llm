@@ -43,8 +43,8 @@
     - id: harness-sandbox-acl-skill-off
       name: '@local/harness-text-switch/acl-skill-off'
 
-    # Removes the empty skill-discovery reminder when no model-invocable skill
-    # is available. Normal catalogs and explicitly loaded skill bodies remain.
+    # Removes complete-empty discovery reminders and the final native skill tool
+    # schema. A guard refuses hidden calls; normal catalogs and explicit loads remain.
     - id: harness-skill-prompt-off
       name: '@local/harness-text-switch/skill-prompt-off'
 

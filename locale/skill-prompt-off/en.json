@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Hide skill prompts when no skills are available",
-    "description": "Removes the empty skill-discovery reminder and denies the skill tool when the current session has no model-invocable skills, while preserving normal catalogs and explicitly loaded skill instructions."
+    "description": "Uses the agent's actual skill snapshot to remove complete-empty catalogs and the final native skill declaration, guarding hidden calls. Restores the declaration when skills return; preserves incomplete discovery warnings and explicit user loads."
   }
 }

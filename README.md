@@ -40,13 +40,29 @@ ctx.on('system-prompt/assemble', async (assembly, _context, next) => {
 | Switch (Plugins row) | Effect | Togglable in Plugins |
 |---|---|---|
 | Disable the Windows ACL diagnosis skill | Shadows `diagnose-windows-sandbox-acl` with a non-invocable skill entry, so neither the model nor a user command can load it | Yes |
-| Hide skill prompts when no skills are available | Removes dsh's empty `skill-catalog` reminder and denies the `skill` tool when no model-invocable skill is available; normal catalogs and explicitly loaded `<skill_content>` bodies remain | Yes |
+| Hide skill prompts when no skills are available | Removes complete-empty `skill-catalog` reminders and the native `skill` declaration when no model-invocable skill is available; a guard refuses hidden calls, while normal catalogs and explicit `<skill_content>` bodies remain | Yes |
 
 The ACL switch hides one skill while leaving the Windows sandbox backend mounted.
-The catalog switch removes the model-facing skill discovery reminder and
-denies the model-facing `skill` tool when the profile has no enabled skills.
-When a non-empty catalog returns, the tool restriction is lifted. It does not
-remove skill resources or explicit skill content.
+The catalog switch queries the actual skill snapshot with the calling agent's
+scope, directory, host and cancellation signal. It does not depend on a catalog
+message: DSH omits the first complete empty catalog. It filters the **completed
+prompt assembly's native tool schemas**, because DSH captures tools before the
+pre-step event and the presentation waterfall does not own those schemas.
+There is no persistent tool restriction to prevent rediscovery. Adding a
+model-invocable skill restores the schema and successful calls on the very next
+request; removing it hides the schema again. An invocation guard rejects calls
+when that agent's last observation confirmed no usable model-invocable skills.
+
+Incomplete discovery is not treated as an empty catalog: its warning and tool
+declaration remain. User-only skills do not make the model tool available, but
+explicit user invocations still load their instructions. If a tool-skill instance
+uses `excludedSkills`, mirror those exact names in this switch's `excludedSkills`
+config so its registry observation matches that instance's catalog.
+
+This is a model-facing native declaration switch, not a global unregister: the
+Plugins page/unscoped registry may still list the `skill` registration. Keep it
+mounted so skills can return. Check the latest request's `tools` to verify the
+switch. PTC SDK bindings are not removed by this native schema filter.
 
 ## Part 3 — Office off
 
@@ -181,8 +197,12 @@ DSH_RUNTIME_ROOT=/path/to/dsh pnpm run test:runtime
 This uses the real DSH systemPrompt and agent-loop with an in-process recording
 adapter (no API keys or network requests). It reproduces the old blank-context
 bug, checks all four context switches through request refresh and later turns,
-and checks restoration after unloading each switch. Unit tests alone do not
-validate the final request-admission path.
+and checks restoration after unloading each switch. Skill tests mount the actual
+DSH skill registry and tool-skill plugin, testing the initial silent-empty
+catalog, live skill addition/removal, successful tool execution after restoration,
+user-only invocation, incomplete discovery, scoped agents and unloading. Run only
+those tests with `DSH_RUNTIME_ROOT=/path/to/dsh pnpm run test:skills`.
+Unit tests alone do not validate the final request-admission path.
 
 `test/` imports the package through its own `exports` map, so a broken subpath
 export fails the tests rather than the running app.

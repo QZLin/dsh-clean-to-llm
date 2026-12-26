@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "没有可用 skill 时隐藏 skill 提示",
-    "description": "当前 session 没有可供模型调用的 skill 时，移除空 skill 发现提示词并屏蔽 skill 工具，同时保留正常 catalog 和显式加载的 skill 指令。"
+    "description": "按 agent 实际技能快照检测；确认没有可供模型调用的 skill 时，移除完整空 catalog 和最终请求中的 native skill 工具声明，并拒绝隐藏调用。技能恢复后自动恢复声明；保留发现不完整提示与用户显式加载内容。"
   }
 }
