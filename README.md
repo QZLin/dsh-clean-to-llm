@@ -32,12 +32,13 @@ ctx.on('system-prompt/assemble', async (assembly, _context, next) => {
 | Switch (Plugins row) | Effect | Togglable in Plugins |
 |---|---|---|
 | Disable the Windows ACL diagnosis skill | Shadows `diagnose-windows-sandbox-acl` with a non-invocable skill entry, so neither the model nor a user command can load it | Yes |
-| Hide skill prompts when no skills are available | Removes dsh's empty `skill-catalog` reminder when no model-invocable skill is available; normal catalogs and explicitly loaded `<skill_content>` bodies remain | Yes |
+| Hide skill prompts when no skills are available | Removes dsh's empty `skill-catalog` reminder and denies the `skill` tool when no model-invocable skill is available; normal catalogs and explicitly loaded `<skill_content>` bodies remain | Yes |
 
 The ACL switch hides one skill while leaving the Windows sandbox backend mounted.
-The catalog switch removes the model-facing skill discovery reminder when the
-profile has no enabled skills. It does not remove skill resources or explicit
-skill content.
+The catalog switch removes the model-facing skill discovery reminder and
+denies the model-facing `skill` tool when the profile has no enabled skills.
+When a non-empty catalog returns, the tool restriction is lifted. It does not
+remove skill resources or explicit skill content.
 
 ## Part 3 — Office off
 

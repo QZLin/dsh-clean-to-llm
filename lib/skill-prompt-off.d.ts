@@ -3,7 +3,8 @@
  * skills. dsh's `tool-skill` publishes this as a user message with source kind
  * `skill-catalog`; removing only empty catalogs keeps the prompt free of skill
  * text when no skill is enabled while preserving normal catalogs and explicit
- * `<skill_content>` loads.
+ * `<skill_content>` loads. The same state also denies the model-facing
+ * `skill` tool for that agent until a non-empty catalog returns.
  *
  * @module @local/harness-text-switch/skill-prompt-off
  */
@@ -13,6 +14,15 @@ export declare const name = "skill-prompt-off-when-empty";
 export declare const inject: string[];
 interface PromptMessage {
     readonly source: unknown;
+}
+interface SkillAgent {
+    readonly ctx: {
+        tools: {
+            restrict(filter: {
+                readonly deny: readonly string[];
+            }): () => void;
+        };
+    };
 }
 export interface SkillPromptDecision {
     readonly kind: 'reject' | 'enter';
@@ -24,11 +34,12 @@ interface CancellationSignal {
 }
 export interface SkillPromptContext {
     on(event: 'agent/pre-step', listener: (payload: {
+        readonly agent: SkillAgent;
         readonly signal: CancellationSignal;
     }, next: () => Promise<SkillPromptDecision>) => Promise<SkillPromptDecision>): () => void;
 }
 /** Remove empty skill catalog reminders, preserving normal catalogs and other messages. */
 export declare function removeSkillCatalogMessages<T extends PromptMessage>(messages: readonly T[]): T[];
-/** Register the empty skill-catalog prompt filter. */
+/** Register the empty skill-catalog and skill-tool filter. */
 export declare function apply(ctx: SkillPromptContext): void;
 export {};

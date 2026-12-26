@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "没有可用 skill 时隐藏 skill 提示",
-    "description": "当前 session 没有可供模型调用的 skill 时，移除空 skill 发现提示词，同时保留正常 catalog 和显式加载的 skill 指令。"
+    "description": "当前 session 没有可供模型调用的 skill 时，移除空 skill 发现提示词并屏蔽 skill 工具，同时保留正常 catalog 和显式加载的 skill 指令。"
   }
 }

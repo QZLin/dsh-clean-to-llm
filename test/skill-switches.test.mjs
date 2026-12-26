@@ -27,11 +27,21 @@ test('skill-prompt-off removes only empty skill catalogs', () => {
 
 test('skill-prompt-off registers a pre-step filter and preserves non-empty decisions', async () => {
   const listeners = []
+  const restrictions = []
+  const agent = { ctx: { tools: { restrict(filter) {
+    restrictions.push(filter)
+    return () => { restrictions.push('restored') }
+  } } } }
   skillPromptOff.apply({ on(event, listener) { assert.equal(event, 'agent/pre-step'); listeners.push(listener); return () => {} } })
   assert.equal(listeners.length, 1)
   const signal = new AbortController().signal
   const empty = { source: { kind: 'skill-catalog', entries: [] } }
   const other = { source: { kind: 'user' } }
-  const result = await listeners[0]({ signal }, async () => ({ kind: 'enter', messages: [empty, other], marker: 'kept' }))
+  const result = await listeners[0]({ agent, signal }, async () => ({ kind: 'enter', messages: [empty, other], marker: 'kept' }))
   assert.deepEqual(result, { kind: 'enter', messages: [other], marker: 'kept' })
+  assert.deepEqual(restrictions, [{ deny: ['skill'] }])
+
+  const normal = { source: { kind: 'skill-catalog', entries: [{ name: 'office', description: 'Office' }] } }
+  await listeners[0]({ agent, signal }, async () => ({ kind: 'enter', messages: [normal] }))
+  assert.deepEqual(restrictions, [{ deny: ['skill'] }, 'restored'])
 })

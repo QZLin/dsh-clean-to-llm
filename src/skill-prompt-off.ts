@@ -3,7 +3,8 @@
  * skills. dsh's `tool-skill` publishes this as a user message with source kind
  * `skill-catalog`; removing only empty catalogs keeps the prompt free of skill
  * text when no skill is enabled while preserving normal catalogs and explicit
- * `<skill_content>` loads.
+ * `<skill_content>` loads. The same state also denies the model-facing
+ * `skill` tool for that agent until a non-empty catalog returns.
  *
  * @module @local/harness-text-switch/skill-prompt-off
  */
@@ -23,6 +24,14 @@ interface PromptMessage {
   readonly source: unknown
 }
 
+interface SkillAgent {
+  readonly ctx: {
+    tools: {
+      restrict(filter: { readonly deny: readonly string[] }): () => void
+    }
+  }
+}
+
 export interface SkillPromptDecision {
   readonly kind: 'reject' | 'enter'
   readonly messages?: PromptMessage[]
@@ -37,11 +46,13 @@ export interface SkillPromptContext {
   on(
     event: 'agent/pre-step',
     listener: (
-      payload: { readonly signal: CancellationSignal },
+      payload: { readonly agent: SkillAgent; readonly signal: CancellationSignal },
       next: () => Promise<SkillPromptDecision>,
     ) => Promise<SkillPromptDecision>,
   ): () => void
 }
+
+const skillRestrictions = new WeakMap<object, () => void>()
 
 function isEmptySkillCatalogMessage(message: PromptMessage): boolean {
   const source = message.source as Partial<SkillCatalogSource> | null | undefined
@@ -53,11 +64,31 @@ export function removeSkillCatalogMessages<T extends PromptMessage>(messages: re
   return messages.filter(message => !isEmptySkillCatalogMessage(message))
 }
 
-/** Register the empty skill-catalog prompt filter. */
+function catalogState(messages: readonly PromptMessage[]): 'empty' | 'nonempty' | undefined {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const source = messages[index]?.source as Partial<SkillCatalogSource> | null | undefined
+    if (source?.kind !== 'skill-catalog' || !Array.isArray(source.entries)) continue
+    return source.entries.length === 0 ? 'empty' : 'nonempty'
+  }
+  return undefined
+}
+
+function updateSkillToolRestriction(agent: SkillAgent, state: 'empty' | 'nonempty' | undefined): void {
+  const current = skillRestrictions.get(agent)
+  if (state === 'empty' && current === undefined) {
+    skillRestrictions.set(agent, agent.ctx.tools.restrict({ deny: ['skill'] }))
+  } else if (state === 'nonempty' && current !== undefined) {
+    current()
+    skillRestrictions.delete(agent)
+  }
+}
+
+/** Register the empty skill-catalog and skill-tool filter. */
 export function apply(ctx: SkillPromptContext): void {
-  ctx.on('agent/pre-step', async (payload, next) => {
+  ctx.on('agent/pre-step', async ({ agent, signal }, next) => {
     const decision = await next()
-    if (decision.kind === 'reject' || decision.messages === undefined || payload.signal.aborted) return decision
+    if (decision.kind === 'reject' || decision.messages === undefined || signal.aborted) return decision
+    updateSkillToolRestriction(agent, catalogState(decision.messages))
     return { ...decision, messages: removeSkillCatalogMessages(decision.messages) }
   })
 }
