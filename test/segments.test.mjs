@@ -79,21 +79,19 @@ test('checkout-paragraph blanks only the harness:source section', async () => {
   assert.deepEqual(names(result.contexts), ['working-directory:current', 'harness:source', 'app:web-surface'])
 })
 
-test('gui-url blanks only the app:web-surface context', async () => {
+test('gui-url removes the app:web-surface context before admission refresh', async () => {
   const result = await run(guiUrl)
   assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix', 'harness:source', 'app:web-surface'])
-  assert.deepEqual(names(result.contexts), ['working-directory:current', 'harness:source', 'app:web-surface'])
-  assert.equal(result.contexts[2].text, '')
+  assert.deepEqual(names(result.contexts), ['working-directory:current', 'harness:source'])
 })
 
-test('checkout-path blanks only the harness:source context', async () => {
+test('checkout-path removes the harness:source context before admission refresh', async () => {
   const result = await run(checkoutPath)
   assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix', 'harness:source', 'app:web-surface'])
-  assert.deepEqual(names(result.contexts), ['working-directory:current', 'harness:source', 'app:web-surface'])
-  assert.equal(result.contexts[1].text, '')
+  assert.deepEqual(names(result.contexts), ['working-directory:current', 'app:web-surface'])
 })
 
-test('all four together leave every other contribution in order', async () => {
+test('all text switches together leave every other contribution in order', async () => {
   const ctx = fakeContext()
   for (const module of Object.values(MODULES)) module.apply(ctx)
   const promptListeners = ctx.listeners.filter(entry => entry.event === 'system-prompt/assemble')
@@ -103,11 +101,9 @@ test('all four together leave every other contribution in order', async () => {
     Promise.resolve(assembly()),
   )
   assert.deepEqual(names(result.sections), ['harness:identity', 'deployment:persona-prefix', 'harness:source', 'app:web-surface'])
-  assert.deepEqual(names(result.contexts), ['working-directory:current', 'harness:source', 'app:web-surface'])
+  assert.deepEqual(names(result.contexts), ['working-directory:current'])
   assert.equal(result.sections[2].text, '')
   assert.equal(result.sections[3].text, '')
-  assert.equal(result.contexts[1].text, '')
-  assert.equal(result.contexts[2].text, '')
 })
 
 test('an absent entry is not an error, and untouched text is never rewritten', async () => {

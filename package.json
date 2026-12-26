@@ -1,6 +1,6 @@
 {
   "name": "@local/harness-text-switch",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "private": true,
   "description": "Switches for the harness-dev-context texts a prompt carries, plus a full Office off-switch (engine, bundled skills, tools)",
   "type": "module",
@@ -52,6 +52,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test test/*.test.mjs",
+    "test:runtime": "node --test test/runtime-context.integration.mjs",
     "verify": "pnpm run build && pnpm run test"
   },
   "devDependencies": {

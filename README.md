@@ -17,14 +17,16 @@ switches.
 
 All four text entries come from `@deepseek-ai/dsh-harness-dev-context`, mounted
 by the shipped `@deepseek-ai/dsh-web-app` bundle. Each row registers one
-`system-prompt/assemble` listener that awaits `next()` and blanks exactly one
-named entry — by registry name, never by matching wording. The URL, checkout
-path, sandbox policy, and approval policy rows also filter the matching named
-section from dsh's structured `runtime-context` `<system-reminder>` message,
-preserving other runtime facts. These filters run after other pre-step producers,
-so newly injected reminders are covered.
-Keeping the named entry with empty text lets dsh 0.3 record that an already
-admitted section no longer applies.
+`system-prompt/assemble` listener that awaits `next()` and filters exactly one
+named entry — by registry name, never by matching wording. Paragraph sections
+keep their name with empty text, letting dsh 0.3 withdraw already admitted
+instructions. Runtime-context entries are **removed from the assembly array**,
+not blanked: dsh's request-admission `refreshContext()` re-reads every retained
+entry from its provider, restoring blanked text. It also replaces pre-step
+runtime-context messages before sending a request, so a pre-step reminder filter
+alone is insufficient. Removing the optional entry before that refresh prevents
+the URL, checkout path, sandbox policy, and approval policy from reappearing in
+the final `<system-reminder>`. Other runtime facts and enforcement stay intact.
 
 ```ts
 ctx.on('system-prompt/assemble', async (assembly, _context, next) => {
@@ -113,6 +115,10 @@ override. Text switches apply from the next request. The three Office overrides 
 part of the bundle's own patch, so they need the bundle's composition to be
 picked up — toggle the bundle off and on in Plugins, or restart DSH.
 
+After updating this linked plugin's code, reload the bundle or restart DSH to
+replace the in-memory plugin modules. Old transcript messages are not erased;
+check the newest runtime-context snapshot, which supersedes earlier snapshots.
+
 ## Compatibility
 
 `package.json` declares `engines.dsh` for the 0.2.x and 0.3.x release lines. The
@@ -164,6 +170,19 @@ the Action installs with npm.
 pnpm install
 pnpm run verify    # tsc build + node --test
 ```
+
+For final-request regression tests against a separate DSH installation/extraction
+containing `package.json` and `node_modules`:
+
+```sh
+DSH_RUNTIME_ROOT=/path/to/dsh pnpm run test:runtime
+```
+
+This uses the real DSH systemPrompt and agent-loop with an in-process recording
+adapter (no API keys or network requests). It reproduces the old blank-context
+bug, checks all four context switches through request refresh and later turns,
+and checks restoration after unloading each switch. Unit tests alone do not
+validate the final request-admission path.
 
 `test/` imports the package through its own `exports` map, so a broken subpath
 export fails the tests rather than the running app.
