@@ -8,6 +8,7 @@ import * as guiUrl from '@local/harness-text-switch/gui-url'
 import * as checkoutPath from '@local/harness-text-switch/checkout-path'
 import * as sandboxPolicy from '@local/harness-text-switch/sandbox-policy'
 import * as approvalPolicy from '@local/harness-text-switch/approval-policy'
+import * as fileReference from '@local/harness-text-switch/file-reference'
 
 // Point this at a separate DSH installation/extraction. No live host, credentials,
 // network calls, or changes to the installed runtime are needed.
@@ -19,7 +20,7 @@ const { default: Llm, LlmAdapter, createUserMessage } = await load('dsh-llm')
 const { default: SessionStore } = await load('dsh-session-store')
 const { default: SessionData } = await load('dsh-session-data-persisted')
 const { default: Projections } = await load('dsh-session-projection')
-const { default: SystemPrompt, renderContextSections } = await load('dsh-system-prompt')
+const { default: SystemPrompt, renderContextSections, renderPrompt } = await load('dsh-system-prompt')
 const { default: Tools } = await load('dsh-tools')
 const Native = await load('dsh-tool-registry-native')
 const { default: Agents } = await load('dsh-agent')
@@ -30,6 +31,7 @@ const targets = [
   [checkoutPath, 'harness:source', 'Current DeepSeek Harness implementation checkout: "C:\\repo".'],
   [sandboxPolicy, 'sandbox:policy', 'Current DSH file policy: danger-full-access.'],
   [approvalPolicy, 'approval:policy', 'Approval prompts are disabled in this session.'],
+  [fileReference, 'context:file-reference', 'Tokens prefixed with @ are paths the user explicitly referenced.'],
 ]
 
 class RecordingAdapter extends LlmAdapter {
@@ -119,7 +121,7 @@ for (const [plugin, name, text] of targets) {
   })
 }
 
-test('all four context switches remove the named facts from the final real DSH request', { timeout: 15000 }, async () => {
+test('all five context switches remove the named facts from the final real DSH request', { timeout: 15000 }, async () => {
   const h = await harness()
   try {
     for (const [plugin] of targets) await h.ctx.plugin(plugin)
@@ -141,5 +143,26 @@ test('enabling switches in an existing Session replaces old facts with a filtere
     assert.deepEqual(after.source.sections.map(section => section.name), ['working-directory:current'])
     for (const [, , text] of targets) assert.ok(!textOf(after).includes(text))
     assert.match(textOf(after), /replaces earlier versions/)
+  } finally { await h.ctx.fiber.dispose() }
+})
+
+test('file-reference also withdraws an admitted system section and restores it after disposal', { timeout: 15000 }, async () => {
+  const h = await harness()
+  const guidance = 'File-reference system guidance: Tokens prefixed with @ are paths.'
+  try {
+    h.ctx.systemPrompt.section({ name: 'context:file-reference', order: 1, text: guidance })
+    const assemble = () => h.ctx.systemPrompt.assemble({ scope: h.agent, agent: h.agent, session: h.agent.session })
+    assert.ok(renderPrompt(await assemble()).includes(guidance))
+    await h.send()
+    const fiber = h.ctx.plugin(fileReference)
+    await fiber
+    const filtered = await assemble()
+    assert.equal(filtered.sections.find(section => section.name === 'context:file-reference').text, '')
+    assert.ok(!renderPrompt(filtered).includes(guidance))
+    const request = await h.send()
+    assert.ok(!latestRuntime(request).source.sections.some(section => section.name === 'context:file-reference'))
+    await fiber.dispose()
+    assert.ok(renderPrompt(await assemble()).includes(guidance))
+    assert.ok(latestRuntime(await h.send()).source.sections.some(section => section.name === 'context:file-reference'))
   } finally { await h.ctx.fiber.dispose() }
 })

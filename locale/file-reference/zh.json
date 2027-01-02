@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "隐藏 file-reference 提示",
+    "description": "屏蔽 context:file-reference 文件引用说明，包括系统提示词和 runtime-context system-reminder；不影响用户正文和文件引用功能。"
+  }
+}

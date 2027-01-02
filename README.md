@@ -14,6 +14,7 @@ switches.
 | Hide the checkout path line | `Current DeepSeek Harness implementation checkout: "…"` | context `harness:source` |
 | Hide sandbox policy reminders | `sandbox:policy` runtime-context section | context `sandbox:policy` |
 | Hide approval policy reminders | `approval:policy` runtime-context section | context `approval:policy` |
+| Hide file-reference guidance | `Tokens prefixed with @ are paths the user explicitly referenced …` | section and context `context:file-reference` |
 
 All four text entries come from `@deepseek-ai/dsh-harness-dev-context`, mounted
 by the shipped `@deepseek-ai/dsh-web-app` bundle. Each row registers one
@@ -27,6 +28,17 @@ runtime-context messages before sending a request, so a pre-step reminder filter
 alone is insufficient. Removing the optional entry before that refresh prevents
 the URL, checkout path, sandbox policy, and approval policy from reappearing in
 the final `<system-reminder>`. Other runtime facts and enforcement stay intact.
+
+The **Hide file-reference guidance** row (`harness-text-off-file-reference`) uses
+the same filtering for both the `context:file-reference` system section and any
+runtime-context contribution with that name. It also filters structured pre-step
+`<system-reminder>` snapshots, preserving their other facts and framing. Keeping
+an empty named system section withdraws guidance already admitted to a Session;
+removing the context prevents request refresh from restoring it. This switch only
+hides the injected guidance: user `@path` text, file discovery, file contents and
+the separate `ui:deliverable-file-references` output-link guidance stay unchanged.
+The row is enabled by default with this bundle (enabled means **hide**); disable
+it in Plugins to restore the guidance on the next request.
 
 ```ts
 ctx.on('system-prompt/assemble', async (assembly, _context, next) => {
@@ -196,7 +208,7 @@ DSH_RUNTIME_ROOT=/path/to/dsh pnpm run test:runtime
 
 This uses the real DSH systemPrompt and agent-loop with an in-process recording
 adapter (no API keys or network requests). It reproduces the old blank-context
-bug, checks all four context switches through request refresh and later turns,
+bug, checks all five context switches through request refresh and later turns,
 and checks restoration after unloading each switch. Skill tests mount the actual
 DSH skill registry and tool-skill plugin, testing the initial silent-empty
 catalog, live skill addition/removal, successful tool execution after restoration,

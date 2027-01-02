@@ -72,8 +72,12 @@ export declare const SEGMENTS: {
     readonly 'approval-policy': {
         readonly context: "approval:policy";
     };
+    readonly 'file-reference': {
+        readonly section: "context:file-reference";
+        readonly context: "context:file-reference";
+    };
 };
-/** One of the four switch names. */
+/** One of the independently switchable text names. */
 export type SegmentName = keyof typeof SEGMENTS;
 /**
  * Blank named sections and remove named contexts, preserving the other parts.

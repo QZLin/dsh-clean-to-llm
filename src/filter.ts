@@ -62,9 +62,10 @@ export const SEGMENTS = {
   'checkout-path': { context: 'harness:source' },
   'sandbox-policy': { context: 'sandbox:policy' },
   'approval-policy': { context: 'approval:policy' },
+  'file-reference': { section: 'context:file-reference', context: 'context:file-reference' },
 } as const satisfies Record<string, SegmentRule>
 
-/** One of the four switch names. */
+/** One of the independently switchable text names. */
 export type SegmentName = keyof typeof SEGMENTS
 
 /**

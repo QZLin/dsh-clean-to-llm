@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Hide file-reference guidance",
+    "description": "Hides context:file-reference guidance in system prompts and runtime-context system-reminders without changing user messages or file-reference discovery."
+  }
+}

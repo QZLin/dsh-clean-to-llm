@@ -56,6 +56,10 @@
     - id: harness-text-off-approval-policy
       name: '@local/harness-text-switch/approval-policy'
 
+    # Removes context:file-reference from system sections and runtime reminders.
+    - id: harness-text-off-file-reference
+      name: '@local/harness-text-switch/file-reference'
+
 # Part 2 — Office off at the source.
 #
 # `@deepseek-ai/dsh-web-app` also mounts these three rows. Overriding them here
